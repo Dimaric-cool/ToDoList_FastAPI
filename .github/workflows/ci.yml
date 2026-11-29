@@ -115,18 +115,31 @@ jobs:
           pip install -r tests/e2e/requirements.txt
 
       - name: 🧪 Запускаем E2E тесты
-        run: pytest tests/e2e -v --junitxml=e2e-results.xml
+        run: pytest tests/e2e -v --junitxml=e2e-results.xml --alluredir=allure-results
         env:
           BASE_URL: http://localhost:8000
 
-      - name: 📸 Артефакты при падении
-        if: failure()
+      - name: 📊 Генерируем Allure-отчёт
+        if: always()
+        run: |
+          npm install -g allure-commandline
+          if [ -d allure-results ]; then
+            allure generate allure-results -o allure-report --clean
+          else
+            echo "Нет allure-results — тесты не запускались"
+          fi
+
+      - name: 📸 Выгружаем артефакты
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-results
           path: |
             e2e-results.xml
+            allure-results/
+            allure-report/
             tests/e2e/*.log
+          include-hidden-files: true
 
       - name: 🧹 Останавливаем окружение (всегда)
         if: always()
