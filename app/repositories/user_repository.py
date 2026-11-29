@@ -15,3 +15,7 @@ class UserRepository:
         self.db.commit()
         self.db.refresh(user_model)
         return user_model
+
+    def delete(self, user_model) -> None:
+        self.db.delete(user_model)
+        self.db.commit()
