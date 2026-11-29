@@ -1,9 +1,10 @@
 name: Мой первый CI
 
-# Когда запускать
+# Когда запускать: на пуш в любую ветку ('**' — и ветки со слэшами, теги не триггерят).
+# Деплой на сервер всё равно гейтится условием github.ref == master/main в job deploy
 on:
   push:
-    branches: [ main, master ]
+    branches: [ '**' ]
   workflow_dispatch:  # Кнопка "Run workflow" в GitHub
 
 permissions:
@@ -143,7 +144,9 @@ jobs:
 
       - name: 🧹 Останавливаем окружение (всегда)
         if: always()
-        run: docker compose -f docker-compose.test.yml down -v
+        run: |
+          export IMAGE_NAME=todo-api:ci
+          docker compose -f docker-compose.test.yml down -v
 
   deploy:
     name: Деплой на сервер
