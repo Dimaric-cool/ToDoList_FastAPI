@@ -1,0 +1,5 @@
+# Зависимости для e2e-тестов (используется джобой e2e-tests в .github/workflows/ci.yml)
+pytest>=7.4.3
+httpx>=0.25.0
+allure-pytest>=2.13.0
+assertpy>=2.36.1
