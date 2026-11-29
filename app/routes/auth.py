@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.repositories.user_repository import UserRepository
-from app.schemas.user import UserCreate, UserResponse, Token
-from app.services.auth import get_password_hash, verify_password, create_access_token
+from app.schemas.user import UserCreate, UserResponse, Token, UserBase
+from app.services.auth import get_password_hash, verify_password, create_access_token, get_current_user
+
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -25,3 +26,8 @@ def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Неверный email или пароль")
     access_token = create_access_token(subject=user.email)
     return Token(access_token=access_token)
+
+@router.delete("/users/delete_current_user", status_code=status.HTTP_200_OK)
+def delete_current_user(current_user: UserBase = Depends(get_current_user),db: Session = Depends(get_db),) -> Response:
+    UserRepository(db).delete(current_user)
+    return Response(status_code=status.HTTP_200_OK)
