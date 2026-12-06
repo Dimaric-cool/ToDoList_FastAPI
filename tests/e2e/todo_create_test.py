@@ -4,7 +4,6 @@ import allure
 from assertpy import assert_that
 from httpcore import request
 
-from deco import TodoList
 from steps.assert_steps import assert_status_code
 
 

@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Optional, Mapping, Self, Any
+from uuid import uuid4
 
 import httpx
 from httpx import Response
@@ -60,10 +61,18 @@ class BaseHttpClient(ABC):
         return merged
 
     def get_token(self):
+        # Регистрируем уникального пользователя на прогон: e2e-окружение поднимается
+        # с чистой БД, а повторные запуски не должны падать на уже существующем email
+        email = f"e2e-{uuid4().hex}@example.com"
+        password = "string"
+        reg = self._client.post("/auth/register", json={"email": email, "password": password})
+        if reg.status_code not in (201, 400):  # 400 — пользователь уже существует
+            raise AssertionError(f"Не удалось зарегистрировать пользователя: {reg.status_code} {reg.text}")
+
         data = {
             "grant_type": "password",
-            "username": "user@example.com",
-            "password": "string",
+            "username": email,
+            "password": password,
         }
         res =self._client.post(url="/auth/token", data=data)
         self.__client_token_data = res.json()

@@ -59,3 +59,9 @@ htmlcov/
 coverage.xml
 *.cover
 
+
+# Allure / pytest артефакты
+allure-results/
+allure-report/
+e2e-results.xml
+.pytest_cache/

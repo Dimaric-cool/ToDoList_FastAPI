@@ -1,0 +1,36 @@
+# Только для CI. Боевой docker-compose.yml не трогает.
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: todo_test
+      POSTGRES_USER: todo_test
+      POSTGRES_PASSWORD: todo_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todo_test -d todo_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+    # порт 5432 наружу НЕ пробрасываем — тестам он не нужен
+    # volume не подключаем — чистая БД на каждый прогон
+
+  todo-api:
+    image: ${IMAGE_NAME}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=false
+      - RELOAD=false
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DATABASE_URL=postgresql://todo_test:todo_test@postgres:5432/todo_test?sslmode=disable
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
